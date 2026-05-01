@@ -1,0 +1,1775 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BESTEA・LINE 推播成效解讀</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #1a1a1a;
+        --ink-soft: #555;
+        --ink-muted: #999;
+        --ink-faint: #ccc;
+        --paper: #f7f5f0;
+        --paper-2: #fafaf7;
+        --card: #ffffff;
+        --line: #e8e5df;
+        --line-soft: #f0ede8;
+        --accent: #1a5c3a;
+        --accent-dark: #134429;
+        --accent-soft: #e8f0eb;
+        --warm: #b45309;
+        --warm-bg: #fff8ee;
+        --cool: #4338ca;
+        --cool-bg: #eef2ff;
+        --red: #b91c1c;
+        --red-bg: #fef2f2;
+        --gold: #a16207;
+        --gold-bg: #fefce8;
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: "Noto Sans TC", sans-serif;
+        background: var(--paper);
+        color: var(--ink);
+        line-height: 1.65;
+        min-height: 100vh;
+        background-image: radial-gradient(
+            circle at 10% 20%,
+            rgba(26, 92, 58, 0.03) 0,
+            transparent 40%
+          ),
+          radial-gradient(
+            circle at 90% 80%,
+            rgba(180, 83, 9, 0.025) 0,
+            transparent 35%
+          );
+      }
+      .masthead {
+        border-bottom: 1px solid var(--ink);
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        backdrop-filter: blur(12px);
+        background: rgba(247, 245, 240, 0.92);
+      }
+      .masthead-inner {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 14px 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 20px;
+      }
+      .brand {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+      }
+      .brand-seal {
+        font-family: "Shippori Mincho", serif;
+        font-weight: 700;
+        font-size: 22px;
+        color: var(--accent);
+        letter-spacing: 0.12em;
+      }
+      .brand-tag {
+        font-family: "Shippori Mincho", serif;
+        font-size: 13px;
+        color: var(--ink-muted);
+        letter-spacing: 0.3em;
+        padding-left: 14px;
+        border-left: 1px solid var(--line);
+      }
+      .masthead-meta {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        color: var(--ink-muted);
+        letter-spacing: 0.08em;
+      }
+      .wrap {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 32px 24px 80px;
+      }
+
+      .intro {
+        margin-bottom: 36px;
+        padding-bottom: 28px;
+        border-bottom: 1px solid var(--line);
+      }
+      .intro-jp {
+        font-family: "Shippori Mincho", serif;
+        font-size: 11px;
+        letter-spacing: 0.6em;
+        color: var(--warm);
+        margin-bottom: 10px;
+      }
+      h1 {
+        font-family: "Shippori Mincho", serif;
+        font-size: 40px;
+        font-weight: 600;
+        margin: 0 0 10px;
+        letter-spacing: 0.02em;
+        line-height: 1.25;
+      }
+      h1 .accent {
+        color: var(--accent);
+      }
+      .intro-desc {
+        font-size: 14px;
+        color: var(--ink-soft);
+        max-width: 640px;
+        line-height: 1.8;
+      }
+
+      .upload-zone {
+        background: var(--card);
+        border: 1px dashed var(--line);
+        padding: 36px 30px;
+        text-align: center;
+        transition: all 0.2s ease;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+      }
+      .upload-zone:hover,
+      .upload-zone.drag {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+      }
+      .upload-zone::before {
+        content: "";
+        position: absolute;
+        inset: 6px;
+        border: 1px solid var(--line);
+        pointer-events: none;
+      }
+      .upload-icon {
+        font-size: 28px;
+        color: var(--accent);
+        margin-bottom: 8px;
+      }
+      .upload-text {
+        font-family: "Shippori Mincho", serif;
+        font-size: 19px;
+        color: var(--ink);
+        margin-bottom: 4px;
+      }
+      .upload-sub {
+        font-size: 12px;
+        color: var(--ink-muted);
+        letter-spacing: 0.15em;
+      }
+      input[type="file"] {
+        display: none;
+      }
+
+      .file-list {
+        margin-top: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .file-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 14px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        font-size: 13px;
+        animation: fadeIn 0.25s ease;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(-3px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      .file-item .name {
+        font-family: "JetBrains Mono", monospace;
+        color: var(--ink-soft);
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .file-item .rows {
+        font-size: 11px;
+        color: var(--ink-muted);
+        font-family: "JetBrains Mono", monospace;
+        margin-right: 12px;
+        letter-spacing: 0.1em;
+      }
+      .file-item .rows.dup {
+        color: var(--warm);
+      }
+      .file-item .remove {
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: var(--ink-muted);
+        padding: 0 6px;
+        font-size: 14px;
+        transition: color 0.15s;
+      }
+      .file-item .remove:hover {
+        color: var(--red);
+      }
+
+      .merge-summary {
+        margin-top: 10px;
+        padding: 10px 14px;
+        background: var(--accent-soft);
+        border-left: 3px solid var(--accent);
+        font-size: 12px;
+        color: var(--accent-dark);
+        letter-spacing: 0.05em;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .analyze-btn {
+        background: var(--accent);
+        color: white;
+        border: none;
+        padding: 6px 16px;
+        font-family: "Shippori Mincho", serif;
+        font-size: 13px;
+        letter-spacing: 0.2em;
+        cursor: pointer;
+        transition: background 0.15s;
+      }
+      .analyze-btn:hover {
+        background: var(--accent-dark);
+      }
+
+      .report {
+        margin-top: 40px;
+        display: none;
+        animation: fadeUp 0.5s ease;
+      }
+      .report.visible {
+        display: block;
+      }
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      .section {
+        margin-bottom: 44px;
+      }
+      .section-header {
+        display: flex;
+        align-items: baseline;
+        gap: 14px;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--line);
+        flex-wrap: wrap;
+      }
+      .section-num {
+        font-family: "Shippori Mincho", serif;
+        font-size: 13px;
+        color: var(--warm);
+        letter-spacing: 0.3em;
+        flex-shrink: 0;
+      }
+      .section-title {
+        font-family: "Shippori Mincho", serif;
+        font-size: 24px;
+        font-weight: 600;
+        margin: 0;
+        letter-spacing: 0.04em;
+      }
+      .section-sub {
+        font-size: 12px;
+        color: var(--ink-muted);
+        letter-spacing: 0.1em;
+        margin-left: auto;
+      }
+
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 1px;
+        background: var(--line);
+        border: 1px solid var(--line);
+      }
+      .kpi {
+        background: var(--card);
+        padding: 20px 22px;
+      }
+      .kpi-label {
+        font-size: 11px;
+        color: var(--ink-muted);
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+      }
+      .kpi-value {
+        font-family: "Shippori Mincho", serif;
+        font-size: 30px;
+        font-weight: 500;
+        line-height: 1;
+        color: var(--ink);
+        margin-bottom: 4px;
+      }
+      .kpi-note {
+        font-size: 11px;
+        color: var(--ink-muted);
+        font-family: "JetBrains Mono", monospace;
+      }
+
+      .dual {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 28px;
+      }
+      @media (max-width: 720px) {
+        .dual {
+          grid-template-columns: 1fr;
+        }
+        h1 {
+          font-size: 30px;
+        }
+      }
+
+      .dcard {
+        background: var(--card);
+        border: 1px solid var(--line);
+        padding: 22px 24px;
+      }
+      .dcard-title {
+        font-family: "Shippori Mincho", serif;
+        font-size: 16px;
+        margin: 0 0 14px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--line-soft);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .dcard-title .tiny {
+        font-size: 10px;
+        color: var(--ink-muted);
+        letter-spacing: 0.3em;
+        font-family: "JetBrains Mono", monospace;
+      }
+
+      .cmp-row {
+        display: grid;
+        grid-template-columns: 80px 1fr auto;
+        gap: 12px;
+        align-items: center;
+        padding: 10px 0;
+        border-bottom: 1px dashed var(--line-soft);
+      }
+      .cmp-row:last-child {
+        border-bottom: none;
+      }
+      .cmp-label {
+        font-family: "Shippori Mincho", serif;
+        font-size: 14px;
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .cmp-bar {
+        height: 8px;
+        background: var(--line-soft);
+        overflow: hidden;
+      }
+      .cmp-fill {
+        height: 100%;
+        background: var(--accent);
+        transition: width 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .cmp-fill.warm {
+        background: var(--warm);
+      }
+      .cmp-val {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 13px;
+        color: var(--ink);
+        font-weight: 600;
+        min-width: 60px;
+        text-align: right;
+      }
+
+      .table-wrap {
+        background: var(--card);
+        border: 1px solid var(--line);
+        overflow: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        min-width: 780px;
+      }
+      thead {
+        background: var(--paper-2);
+        border-bottom: 1px solid var(--line);
+      }
+      th {
+        text-align: left;
+        padding: 12px 14px;
+        font-size: 11px;
+        letter-spacing: 0.15em;
+        color: var(--ink-muted);
+        font-weight: 500;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+      td {
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--line-soft);
+        vertical-align: top;
+      }
+      tr:last-child td {
+        border-bottom: none;
+      }
+      tr:hover td {
+        background: var(--paper-2);
+      }
+      .cell-title {
+        font-family: "Shippori Mincho", serif;
+        font-weight: 500;
+        font-size: 14px;
+        color: var(--ink);
+      }
+      .cell-mono {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+      }
+      .right {
+        text-align: right;
+      }
+      .pill {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 99px;
+        font-size: 11px;
+        letter-spacing: 0.05em;
+        font-weight: 600;
+      }
+      .pill.noon {
+        background: var(--warm-bg);
+        color: var(--warm);
+        border: 1px solid #fcd34d;
+      }
+      .pill.night {
+        background: var(--cool-bg);
+        color: var(--cool);
+        border: 1px solid #a5b4fc;
+      }
+      .pill.rm {
+        background: var(--gold-bg);
+        color: var(--gold);
+        border: 1px solid #fcd34d;
+      }
+
+      .rev-bar-cell {
+        min-width: 200px;
+      }
+      .rev-bar {
+        height: 6px;
+        background: var(--line-soft);
+        overflow: hidden;
+        margin-top: 4px;
+      }
+      .rev-bar-fill {
+        height: 100%;
+        background: var(--accent);
+        transition: width 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+
+      .view-toggle {
+        display: flex;
+        gap: 2px;
+        background: var(--paper-2);
+        border: 1px solid var(--line);
+        padding: 2px;
+        margin-left: auto;
+      }
+      .view-toggle button {
+        background: transparent;
+        border: none;
+        padding: 4px 12px;
+        font-family: "Shippori Mincho", serif;
+        font-size: 12px;
+        letter-spacing: 0.15em;
+        color: var(--ink-muted);
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+      .view-toggle button.active {
+        background: var(--card);
+        color: var(--accent);
+        font-weight: 600;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      }
+
+      .insights {
+        display: grid;
+        gap: 16px;
+      }
+      .insight {
+        padding: 22px 26px;
+        background: var(--card);
+        border-left: 3px solid var(--accent);
+        border-top: 1px solid var(--line);
+        border-right: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+      }
+      .insight.warn {
+        border-left-color: var(--warm);
+      }
+      .insight.good {
+        border-left-color: var(--accent);
+      }
+      .insight.danger {
+        border-left-color: var(--red);
+      }
+      .insight-label {
+        font-family: "Shippori Mincho", serif;
+        font-size: 11px;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: var(--warm);
+        margin-bottom: 6px;
+      }
+      .insight.good .insight-label {
+        color: var(--accent);
+      }
+      .insight.danger .insight-label {
+        color: var(--red);
+      }
+      .insight-title {
+        font-family: "Shippori Mincho", serif;
+        font-size: 19px;
+        font-weight: 600;
+        margin: 0 0 10px;
+        color: var(--ink);
+        line-height: 1.4;
+      }
+      .insight-body {
+        font-size: 14px;
+        color: var(--ink-soft);
+        line-height: 1.8;
+      }
+      .insight-body em {
+        background: linear-gradient(
+          transparent 60%,
+          rgba(180, 83, 9, 0.25) 60%
+        );
+        font-style: normal;
+        font-weight: 600;
+        color: var(--ink);
+        padding: 0 1px;
+      }
+      .insight-body .num {
+        font-family: "JetBrains Mono", monospace;
+        font-weight: 700;
+        color: var(--accent);
+      }
+      .insight-action {
+        margin-top: 12px;
+        padding-top: 10px;
+        border-top: 1px dashed var(--line);
+        font-size: 13px;
+        color: var(--ink);
+      }
+      .insight-action::before {
+        content: "→ ";
+        color: var(--warm);
+        font-weight: 700;
+      }
+
+      .caveat {
+        margin-top: 24px;
+        padding: 18px 22px;
+        background: var(--gold-bg);
+        border: 1px solid #fcd34d;
+        font-size: 13px;
+        color: #78350f;
+        line-height: 1.8;
+        display: flex;
+        gap: 14px;
+        align-items: flex-start;
+      }
+      .caveat-tag {
+        font-family: "Shippori Mincho", serif;
+        font-size: 11px;
+        letter-spacing: 0.3em;
+        color: var(--gold);
+        flex-shrink: 0;
+        padding-top: 2px;
+      }
+      .caveat-body strong {
+        color: var(--warm);
+        border-bottom: 1px solid currentColor;
+      }
+
+      .empty {
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--ink-muted);
+        font-family: "Shippori Mincho", serif;
+        font-size: 14px;
+        letter-spacing: 0.2em;
+      }
+
+      .foot {
+        margin-top: 60px;
+        padding-top: 24px;
+        border-top: 1px solid var(--line);
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        font-size: 11px;
+        color: var(--ink-muted);
+        letter-spacing: 0.15em;
+      }
+      .reset-btn {
+        background: none;
+        border: 1px solid var(--line);
+        padding: 6px 14px;
+        font-family: "Shippori Mincho", serif;
+        font-size: 12px;
+        letter-spacing: 0.2em;
+        color: var(--ink-soft);
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+      .reset-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      .row-tag {
+        display: inline-block;
+        font-size: 10px;
+        padding: 1px 6px;
+        margin-left: 4px;
+        letter-spacing: 0.05em;
+        vertical-align: middle;
+      }
+      .row-tag.win {
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+      .row-tag.lose {
+        background: var(--red-bg);
+        color: var(--red);
+      }
+    </style>
+  </head>
+  <body>
+    <header class="masthead">
+      <div class="masthead-inner">
+        <div class="brand">
+          <span class="brand-seal">天下第一好茶</span>
+          <span class="brand-tag">ＬＩＮＥ ・ 成效解讀</span>
+        </div>
+        <div class="masthead-meta" id="metaInfo">waiting ・ csv</div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="intro">
+        <div class="intro-jp">ＢＲＯＡＤＣＡＳＴ ・ ＡＮＡＬＹＳＩＳ</div>
+        <h1>你推了什麼 / <span class="accent">收成了什麼</span></h1>
+        <p class="intro-desc">
+          把 LINE Official Account 後台匯出的「廣播訊息歷史記錄
+          CSV」拖放到下方。
+          可一次匯入多個月份合併分析,系統會自動去除重複記錄並依發送時段、受眾規模與轉換表現拆解。
+          資料不會上傳,僅在你的瀏覽器裡運算。
+        </p>
+      </section>
+
+      <label class="upload-zone" id="dropZone" for="csvInput">
+        <div class="upload-icon">◈</div>
+        <div class="upload-text">點此選擇 或 拖放 CSV 檔(可多檔)</div>
+        <div class="upload-sub">
+          Ｌ Ｉ Ｎ Ｅ ・ broadcast-history.csv ・ 支援多月份合併
+        </div>
+        <input type="file" id="csvInput" accept=".csv" multiple />
+      </label>
+
+      <div class="file-list" id="fileList"></div>
+      <div class="merge-summary" id="mergeSummary" style="display: none"></div>
+
+      <div class="report" id="report">
+        <section class="section">
+          <div class="section-header">
+            <span class="section-num">○ １</span>
+            <h2 class="section-title">總覽</h2>
+            <span class="section-sub" id="overviewRange"></span>
+          </div>
+          <div class="kpi-grid" id="kpiGrid"></div>
+        </section>
+
+        <section class="section">
+          <div class="section-header">
+            <span class="section-num">○ ２</span>
+            <h2 class="section-title">每則推播營業額</h2>
+            <div class="view-toggle" id="revToggle">
+              <button class="active" data-view="single">單次</button>
+              <button data-view="grouped">同名合併</button>
+            </div>
+          </div>
+          <div class="table-wrap"><table id="revTable"></table></div>
+        </section>
+
+        <section class="section">
+          <div class="section-header">
+            <span class="section-num">○ ３</span>
+            <h2 class="section-title">時段表現</h2>
+            <span class="section-sub">中午 ・ 晚上</span>
+          </div>
+          <div class="dual" id="timeSlot"></div>
+        </section>
+
+        <section class="section">
+          <div class="section-header">
+            <span class="section-num">○ ４</span>
+            <h2 class="section-title">受眾類型</h2>
+            <span class="section-sub">全推 ・ 再行銷</span>
+          </div>
+          <div class="dual" id="audienceType"></div>
+        </section>
+
+        <section class="section">
+          <div class="section-header">
+            <span class="section-num">○ ５</span>
+            <h2 class="section-title">完整明細</h2>
+            <span class="section-sub" id="rankCount"></span>
+          </div>
+          <div class="table-wrap"><table id="rankTable"></table></div>
+        </section>
+
+        <section class="section">
+          <div class="section-header">
+            <span class="section-num">○ ６</span>
+            <h2 class="section-title">解讀 ・ 建議</h2>
+            <span class="section-sub">基於數據 ・ 非通則</span>
+          </div>
+          <div class="insights" id="insights"></div>
+          <div class="caveat" id="caveat"></div>
+        </section>
+
+        <div class="foot">
+          <span>本檔案為單機解讀工具 ・ 不上傳資料 ・ 不連 Firebase</span>
+          <button class="reset-btn" id="resetBtn">清空重來</button>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      const $ = (s) => document.querySelector(s);
+      const $$ = (s) => document.querySelectorAll(s);
+
+      const dropZone = $("#dropZone");
+      const fileInput = $("#csvInput");
+      const report = $("#report");
+      const resetBtn = $("#resetBtn");
+      const fileListEl = $("#fileList");
+      const mergeSummaryEl = $("#mergeSummary");
+
+      const State = {
+        files: [],
+        allData: [],
+        revView: "single",
+      };
+
+      dropZone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dropZone.classList.add("drag");
+      });
+      dropZone.addEventListener("dragleave", () =>
+        dropZone.classList.remove("drag")
+      );
+      dropZone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropZone.classList.remove("drag");
+        const files = Array.from(e.dataTransfer.files).filter((f) =>
+          f.name.toLowerCase().endsWith(".csv")
+        );
+        handleFiles(files);
+      });
+      fileInput.addEventListener("change", (e) => {
+        handleFiles(Array.from(e.target.files));
+        fileInput.value = "";
+      });
+      resetBtn.addEventListener("click", () => {
+        State.files = [];
+        State.allData = [];
+        report.classList.remove("visible");
+        fileListEl.innerHTML = "";
+        mergeSummaryEl.style.display = "none";
+        $("#metaInfo").textContent = "waiting ・ csv";
+        dropZone.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+
+      function handleFiles(files) {
+        if (!files.length) return;
+        let remaining = files.length;
+        files.forEach((f) => {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            try {
+              const rows = parseCSV(e.target.result);
+              const existingKeys = new Set(
+                State.files.flatMap((fl) => fl.rawRows.map(rowKey))
+              );
+              const uniqueRows = [];
+              let dupCount = 0;
+              rows.forEach((r) => {
+                const k = rowKey(r);
+                if (existingKeys.has(k)) dupCount++;
+                else {
+                  uniqueRows.push(r);
+                  existingKeys.add(k);
+                }
+              });
+              State.files.push({
+                name: f.name,
+                rawRows: uniqueRows,
+                originalCount: rows.length,
+                dupCount,
+              });
+            } catch (err) {
+              alert(`讀取 ${f.name} 失敗: ${err.message}`);
+            }
+            remaining--;
+            if (remaining === 0) {
+              renderFileList();
+              mergeAndAnalyze();
+            }
+          };
+          reader.onerror = () => {
+            remaining--;
+            if (remaining === 0) {
+              renderFileList();
+              mergeAndAnalyze();
+            }
+          };
+          reader.readAsText(f, "UTF-8");
+        });
+      }
+
+      function rowKey(r) {
+        return (r["推播時間"] || "") + "||" + (r["主題"] || "");
+      }
+
+      function renderFileList() {
+        if (!State.files.length) {
+          fileListEl.innerHTML = "";
+          mergeSummaryEl.style.display = "none";
+          return;
+        }
+        fileListEl.innerHTML = State.files
+          .map((f, idx) => {
+            const dupNote =
+              f.dupCount > 0
+                ? `<span class="rows dup">重複 ${f.dupCount} ・ 新增 ${f.rawRows.length}</span>`
+                : `<span class="rows">${f.rawRows.length} 筆</span>`;
+            return `
+      <div class="file-item">
+        <span class="name">${escapeHtml(f.name)}</span>
+        ${dupNote}
+        <button class="remove" data-idx="${idx}" title="移除">✕</button>
+      </div>
+    `;
+          })
+          .join("");
+        $$(".file-item .remove").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            const idx = parseInt(e.target.dataset.idx, 10);
+            State.files.splice(idx, 1);
+            renderFileList();
+            if (State.files.length) mergeAndAnalyze();
+            else {
+              report.classList.remove("visible");
+              $("#metaInfo").textContent = "waiting ・ csv";
+            }
+          });
+        });
+
+        const totalUnique = State.files.reduce(
+          (s, f) => s + f.rawRows.length,
+          0
+        );
+        const totalDup = State.files.reduce((s, f) => s + f.dupCount, 0);
+        mergeSummaryEl.style.display = "flex";
+        mergeSummaryEl.innerHTML = `
+    <span>共 ${State.files.length} 個檔案 ・ 合計 ${totalUnique} 筆獨立推播${
+          totalDup > 0 ? ` ・ 已自動去除 ${totalDup} 筆重複` : ""
+        }</span>
+    <button class="analyze-btn" id="analyzeBtn">重新分析</button>
+  `;
+        $("#analyzeBtn").addEventListener("click", mergeAndAnalyze);
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            }[c])
+        );
+      }
+
+      function mergeAndAnalyze() {
+        const allRows = State.files.flatMap((f) => f.rawRows);
+        if (!allRows.length) {
+          report.classList.remove("visible");
+          return;
+        }
+        analyze(allRows);
+      }
+
+      function parseCSV(text) {
+        if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
+        const lines = [];
+        let cur = "",
+          inQ = false,
+          row = [];
+        for (let i = 0; i < text.length; i++) {
+          const c = text[i];
+          if (inQ) {
+            if (c === '"' && text[i + 1] === '"') {
+              cur += '"';
+              i++;
+            } else if (c === '"') inQ = false;
+            else cur += c;
+          } else {
+            if (c === '"') inQ = true;
+            else if (c === ",") {
+              row.push(cur);
+              cur = "";
+            } else if (c === "\n" || c === "\r") {
+              if (c === "\r" && text[i + 1] === "\n") i++;
+              row.push(cur);
+              cur = "";
+              if (row.some((x) => x.trim() !== "")) lines.push(row);
+              row = [];
+            } else cur += c;
+          }
+        }
+        if (cur !== "" || row.length) {
+          row.push(cur);
+          if (row.some((x) => x.trim())) lines.push(row);
+        }
+        if (lines.length < 2) return [];
+        const headers = lines[0].map((h) => h.trim());
+        return lines.slice(1).map((r) => {
+          const o = {};
+          headers.forEach((h, i) => {
+            o[h] = (r[i] || "").trim();
+          });
+          return o;
+        });
+      }
+
+      const parseMoney = (s) => {
+        if (!s) return 0;
+        const n = parseFloat(String(s).replace(/[^\d.]/g, ""));
+        return isNaN(n) ? 0 : n;
+      };
+      const parsePct = (s) => {
+        if (!s) return 0;
+        const n = parseFloat(String(s).replace("%", ""));
+        return isNaN(n) ? 0 : n;
+      };
+      const parseInt_ = (s) => {
+        const n = parseInt(String(s).replace(/,/g, ""), 10);
+        return isNaN(n) ? 0 : n;
+      };
+      const fmtMoney = (n) => "NT$ " + Math.round(n).toLocaleString();
+      const fmtPct = (n) => n.toFixed(2) + "%";
+      const fmtInt = (n) => Math.round(n).toLocaleString();
+
+      function classify(row) {
+        const t = row["推播時間"] || "";
+        const hourMatch = t.match(/\s(\d{2}):/);
+        const hour = hourMatch ? parseInt(hourMatch[1], 10) : null;
+        let slot = "unknown";
+        if (hour !== null) slot = hour < 16 ? "noon" : "night";
+        const audience = parseInt_(row["受眾人數"]);
+        const isRM = audience > 0 && audience < 500;
+        return { slot, isRM, hour };
+      }
+
+      function normalizeTitle(title) {
+        let t = title || "";
+        t = t.replace(/^\d{1,2}\/\d{1,2}\s*[|｜]?\s*/g, "");
+        t = t.replace(/[🎁🏔️📢📊☀️🌙🍂🎋🔔✨🎊]/gu, "");
+        t = t.replace(/[|｜·・]/g, " ");
+        t = t.replace(/\s+/g, " ").trim();
+        return t || title;
+      }
+
+      function analyze(rows) {
+        const data = rows.map((r) => {
+          const cls = classify(r);
+          return {
+            title: r["主題"] || "(無標題)",
+            sendTime: r["推播時間"] || "",
+            slot: cls.slot,
+            hour: cls.hour,
+            isRM: cls.isRM,
+            audience: parseInt_(r["受眾人數"]),
+            delivered: parseInt_(r["成功推播人數"]),
+            read: parseInt_(r["已讀"]),
+            readRate: parsePct(r["已讀率"]),
+            clicks: parseInt_(r["點擊數"]),
+            ctr: parsePct(r["CTR"]),
+            unsubs: parseInt_(r["退訂封鎖數"]),
+            unsubRate: parsePct(r["退訂封鎖率"]),
+            orders: parseInt_(r["訂單數"]),
+            revenue: parseMoney(r["營業額"]),
+            roas: parsePct(r["ROAS"]),
+          };
+        });
+
+        data.sort((a, b) => a.sendTime.localeCompare(b.sendTime));
+        State.allData = data;
+
+        const dates = data
+          .map((d) => d.sendTime.split(" ")[0])
+          .filter(Boolean)
+          .sort();
+        const rangeStr = dates.length
+          ? `${dates[0]} — ${dates[dates.length - 1]} ・ ${data.length} 筆`
+          : `${data.length} 筆`;
+        $(
+          "#metaInfo"
+        ).textContent = `loaded ・ ${State.files.length} files ・ ${data.length} rows`;
+        $("#overviewRange").textContent = rangeStr;
+        $("#rankCount").textContent = `共 ${data.length} 筆 ・ 依 ROAS 排序`;
+
+        renderOverview(data);
+        renderRevenueTable();
+        renderTimeSlot(data);
+        renderAudienceType(data);
+        renderRank(data);
+        renderInsights(data);
+
+        $$("#revToggle button").forEach((btn) => {
+          btn.onclick = () => {
+            $$("#revToggle button").forEach((b) =>
+              b.classList.remove("active")
+            );
+            btn.classList.add("active");
+            State.revView = btn.dataset.view;
+            renderRevenueTable();
+          };
+        });
+
+        report.classList.add("visible");
+      }
+
+      function renderOverview(data) {
+        const total = data.length;
+        const totalDelivered = data.reduce((s, d) => s + d.delivered, 0);
+        const totalClicks = data.reduce((s, d) => s + d.clicks, 0);
+        const totalOrders = data.reduce((s, d) => s + d.orders, 0);
+        const totalRevenue = data.reduce((s, d) => s + d.revenue, 0);
+        const totalUnsubs = data.reduce((s, d) => s + d.unsubs, 0);
+        const wRead = totalDelivered
+          ? (data.reduce((s, d) => s + d.read, 0) / totalDelivered) * 100
+          : 0;
+        const wCtr = totalDelivered ? (totalClicks / totalDelivered) * 100 : 0;
+        const roasArr = data.filter((d) => d.roas > 0);
+        const avgRoas = roasArr.length
+          ? roasArr.reduce((s, d) => s + d.roas, 0) / roasArr.length
+          : 0;
+        const revenuePerPush = total ? totalRevenue / total : 0;
+
+        const cards = [
+          {
+            label: "推播次數",
+            value: fmtInt(total),
+            note: `${State.files.length} 個檔案合併`,
+          },
+          {
+            label: "送達人次",
+            value: fmtInt(totalDelivered),
+            note: "全部加總",
+          },
+          { label: "加權已讀率", value: fmtPct(wRead), note: "讀數 ÷ 送達" },
+          { label: "加權 CTR", value: fmtPct(wCtr), note: "點擊 ÷ 送達" },
+          {
+            label: "總訂單",
+            value: fmtInt(totalOrders),
+            note: totalOrders === 0 ? "掛零" : "",
+          },
+          {
+            label: "總營業額",
+            value: fmtMoney(totalRevenue),
+            note: "LINE 歸因 48h",
+          },
+          {
+            label: "平均每推",
+            value: fmtMoney(revenuePerPush),
+            note: "營業額 ÷ 推播數",
+          },
+          { label: "平均 ROAS", value: fmtPct(avgRoas), note: "排除 0% 後" },
+          {
+            label: "退訂封鎖",
+            value: fmtInt(totalUnsubs),
+            note: `${fmtPct(
+              totalDelivered ? (totalUnsubs / totalDelivered) * 100 : 0
+            )}`,
+          },
+        ];
+
+        $("#kpiGrid").innerHTML = cards
+          .map(
+            (c) => `
+    <div class="kpi">
+      <div class="kpi-label">${c.label}</div>
+      <div class="kpi-value">${c.value}</div>
+      <div class="kpi-note">${c.note}</div>
+    </div>
+  `
+          )
+          .join("");
+      }
+
+      function renderRevenueTable() {
+        const data = State.allData;
+        const view = State.revView;
+        const maxRev = Math.max(...data.map((d) => d.revenue), 1);
+        let rows, headerHtml, totalSum;
+
+        if (view === "single") {
+          const sorted = [...data].sort((a, b) => b.revenue - a.revenue);
+          totalSum = sorted.reduce((s, d) => s + d.revenue, 0);
+          headerHtml = `
+      <thead><tr>
+        <th>排名</th>
+        <th>時間</th>
+        <th>主題</th>
+        <th class="right">受眾</th>
+        <th class="right">訂單</th>
+        <th class="right">營業額</th>
+        <th style="min-width:200px">營收佔比</th>
+        <th class="right">ROAS</th>
+      </tr></thead>
+    `;
+          rows = sorted
+            .map((d, i) => {
+              const pct = totalSum ? (d.revenue / totalSum) * 100 : 0;
+              const barPct = maxRev ? (d.revenue / maxRev) * 100 : 0;
+              const slot =
+                d.slot === "noon"
+                  ? '<span class="pill noon">午</span>'
+                  : d.slot === "night"
+                  ? '<span class="pill night">晚</span>'
+                  : "";
+              const type = d.isRM ? ' <span class="pill rm">再行銷</span>' : "";
+              return `
+        <tr>
+          <td class="cell-mono">${i + 1}</td>
+          <td class="cell-mono">${(d.sendTime || "").slice(5, 16)}</td>
+          <td class="cell-title">${escapeHtml(d.title)} ${slot}${type}</td>
+          <td class="cell-mono right">${fmtInt(d.audience)}</td>
+          <td class="cell-mono right">${d.orders}</td>
+          <td class="cell-mono right"><strong>${fmtMoney(
+            d.revenue
+          )}</strong></td>
+          <td class="rev-bar-cell">
+            <div class="cell-mono">${pct.toFixed(1)}%</div>
+            <div class="rev-bar"><div class="rev-bar-fill" style="width:${barPct}%"></div></div>
+          </td>
+          <td class="cell-mono right">${fmtPct(d.roas)}</td>
+        </tr>
+      `;
+            })
+            .join("");
+        } else {
+          const groups = {};
+          data.forEach((d) => {
+            const key = normalizeTitle(d.title);
+            if (!groups[key])
+              groups[key] = { key, titles: new Set(), items: [] };
+            groups[key].titles.add(d.title);
+            groups[key].items.push(d);
+          });
+          const arr = Object.values(groups)
+            .map((g) => {
+              const revenue = g.items.reduce((s, d) => s + d.revenue, 0);
+              const orders = g.items.reduce((s, d) => s + d.orders, 0);
+              const audience = g.items.reduce((s, d) => s + d.audience, 0);
+              const count = g.items.length;
+              const roasArr = g.items
+                .filter((d) => d.roas > 0)
+                .map((d) => d.roas);
+              const avgRoas = roasArr.length
+                ? roasArr.reduce((a, b) => a + b, 0) / roasArr.length
+                : 0;
+              return { ...g, revenue, orders, audience, count, avgRoas };
+            })
+            .sort((a, b) => b.revenue - a.revenue);
+
+          totalSum = arr.reduce((s, g) => s + g.revenue, 0);
+          const maxGroupRev = Math.max(...arr.map((g) => g.revenue), 1);
+
+          headerHtml = `
+      <thead><tr>
+        <th>排名</th>
+        <th>活動類型</th>
+        <th class="right">次數</th>
+        <th class="right">累計受眾</th>
+        <th class="right">累計訂單</th>
+        <th class="right">累計營業額</th>
+        <th style="min-width:200px">營收佔比</th>
+        <th class="right">平均 ROAS</th>
+      </tr></thead>
+    `;
+          rows = arr
+            .map((g, i) => {
+              const pct = totalSum ? (g.revenue / totalSum) * 100 : 0;
+              const barPct = maxGroupRev ? (g.revenue / maxGroupRev) * 100 : 0;
+              return `
+        <tr>
+          <td class="cell-mono">${i + 1}</td>
+          <td class="cell-title">${escapeHtml(
+            g.key
+          )} <span class="cell-mono" style="color:var(--ink-muted);font-size:11px">${
+                g.titles.size > 1 ? `(合併 ${g.titles.size} 個變體)` : ""
+              }</span></td>
+          <td class="cell-mono right">${g.count}</td>
+          <td class="cell-mono right">${fmtInt(g.audience)}</td>
+          <td class="cell-mono right">${g.orders}</td>
+          <td class="cell-mono right"><strong>${fmtMoney(
+            g.revenue
+          )}</strong></td>
+          <td class="rev-bar-cell">
+            <div class="cell-mono">${pct.toFixed(1)}%</div>
+            <div class="rev-bar"><div class="rev-bar-fill" style="width:${barPct}%"></div></div>
+          </td>
+          <td class="cell-mono right">${fmtPct(g.avgRoas)}</td>
+        </tr>
+      `;
+            })
+            .join("");
+        }
+
+        const tfoot = `
+    <tfoot>
+      <tr style="background:var(--paper-2);border-top:2px solid var(--line)">
+        <td colspan="5" class="cell-mono" style="font-weight:700;letter-spacing:0.15em;color:var(--ink-muted)">合計</td>
+        <td class="cell-mono right" style="font-weight:700"><strong>${fmtMoney(
+          totalSum
+        )}</strong></td>
+        <td></td>
+        <td></td>
+      </tr>
+    </tfoot>
+  `;
+
+        $("#revTable").innerHTML =
+          headerHtml + `<tbody>${rows}</tbody>` + tfoot;
+      }
+
+      function renderTimeSlot(data) {
+        const noon = data.filter((d) => d.slot === "noon" && !d.isRM);
+        const night = data.filter((d) => d.slot === "night" && !d.isRM);
+        const groups = [
+          { name: "中午", sub: "12:00 前後", data: noon, cls: "warm" },
+          { name: "晚上", sub: "19:00-21:00", data: night, cls: "accent" },
+        ];
+        const html = groups
+          .map((g) => {
+            if (!g.data.length)
+              return `<div class="dcard"><h3 class="dcard-title">${g.name} <span class="tiny">${g.sub}</span></h3><div class="empty">本批無資料</div></div>`;
+            const totalDeliv = g.data.reduce((s, d) => s + d.delivered, 0);
+            const totalClicks = g.data.reduce((s, d) => s + d.clicks, 0);
+            const totalOrders = g.data.reduce((s, d) => s + d.orders, 0);
+            const totalRev = g.data.reduce((s, d) => s + d.revenue, 0);
+            const readRate = totalDeliv
+              ? (g.data.reduce((s, d) => s + d.read, 0) / totalDeliv) * 100
+              : 0;
+            const ctr = totalDeliv ? (totalClicks / totalDeliv) * 100 : 0;
+            const roasList = g.data
+              .filter((d) => d.roas > 0)
+              .map((d) => d.roas);
+            const avgRoas = roasList.length
+              ? roasList.reduce((a, b) => a + b, 0) / roasList.length
+              : 0;
+            return `
+      <div class="dcard">
+        <h3 class="dcard-title">${g.name} <span class="tiny">${g.sub} ・ ${
+              g.data.length
+            } 筆</span></h3>
+        <div class="cmp-row"><span class="cmp-label">已讀率</span><div class="cmp-bar"><div class="cmp-fill ${
+          g.cls === "warm" ? "warm" : ""
+        }" style="width:${Math.min(
+              100,
+              readRate * 2
+            )}%"></div></div><span class="cmp-val">${fmtPct(
+              readRate
+            )}</span></div>
+        <div class="cmp-row"><span class="cmp-label">CTR</span><div class="cmp-bar"><div class="cmp-fill ${
+          g.cls === "warm" ? "warm" : ""
+        }" style="width:${Math.min(
+              100,
+              ctr * 20
+            )}%"></div></div><span class="cmp-val">${fmtPct(ctr)}</span></div>
+        <div class="cmp-row"><span class="cmp-label">訂單數</span><div class="cmp-bar"><div class="cmp-fill ${
+          g.cls === "warm" ? "warm" : ""
+        }" style="width:${Math.min(
+              100,
+              totalOrders * 5
+            )}%"></div></div><span class="cmp-val">${totalOrders}</span></div>
+        <div class="cmp-row"><span class="cmp-label">營業額</span><div class="cmp-bar"><div class="cmp-fill ${
+          g.cls === "warm" ? "warm" : ""
+        }" style="width:${Math.min(
+              100,
+              totalRev / 500
+            )}%"></div></div><span class="cmp-val">${fmtMoney(
+              totalRev
+            )}</span></div>
+        <div class="cmp-row"><span class="cmp-label">平均 ROAS</span><div class="cmp-bar"><div class="cmp-fill ${
+          g.cls === "warm" ? "warm" : ""
+        }" style="width:${Math.min(
+              100,
+              avgRoas / 20
+            )}%"></div></div><span class="cmp-val">${fmtPct(
+              avgRoas
+            )}</span></div>
+      </div>
+    `;
+          })
+          .join("");
+        $("#timeSlot").innerHTML = html;
+      }
+
+      function renderAudienceType(data) {
+        const broad = data.filter((d) => !d.isRM);
+        const rm = data.filter((d) => d.isRM);
+        const groups = [
+          { name: "全推播", sub: "受眾 ≥ 500", data: broad, cls: "accent" },
+          { name: "再行銷", sub: "受眾 < 500", data: rm, cls: "warm" },
+        ];
+        const html = groups
+          .map((g) => {
+            if (!g.data.length)
+              return `<div class="dcard"><h3 class="dcard-title">${g.name} <span class="tiny">${g.sub}</span></h3><div class="empty">本批無資料</div></div>`;
+            const totalDeliv = g.data.reduce((s, d) => s + d.delivered, 0);
+            const totalClicks = g.data.reduce((s, d) => s + d.clicks, 0);
+            const totalOrders = g.data.reduce((s, d) => s + d.orders, 0);
+            const totalRev = g.data.reduce((s, d) => s + d.revenue, 0);
+            const totalAud = g.data.reduce((s, d) => s + d.audience, 0);
+            const readRate = totalDeliv
+              ? (g.data.reduce((s, d) => s + d.read, 0) / totalDeliv) * 100
+              : 0;
+            const ctr = totalDeliv ? (totalClicks / totalDeliv) * 100 : 0;
+            const revPerImp = totalDeliv ? totalRev / totalDeliv : 0;
+            const convRate = totalClicks
+              ? (totalOrders / totalClicks) * 100
+              : 0;
+            return `
+      <div class="dcard">
+        <h3 class="dcard-title">${g.name} <span class="tiny">${g.sub} ・ ${
+              g.data.length
+            } 筆 ・ 觸及 ${fmtInt(totalAud)} 人</span></h3>
+        <div class="cmp-row"><span class="cmp-label">已讀率</span><div class="cmp-bar"><div class="cmp-fill ${
+          g.cls === "warm" ? "warm" : ""
+        }" style="width:${Math.min(
+              100,
+              readRate * 2
+            )}%"></div></div><span class="cmp-val">${fmtPct(
+              readRate
+            )}</span></div>
+        <div class="cmp-row"><span class="cmp-label">CTR</span><div class="cmp-bar"><div class="cmp-fill ${
+          g.cls === "warm" ? "warm" : ""
+        }" style="width:${Math.min(
+              100,
+              ctr * 12
+            )}%"></div></div><span class="cmp-val">${fmtPct(ctr)}</span></div>
+        <div class="cmp-row"><span class="cmp-label">點擊→單</span><div class="cmp-bar"><div class="cmp-fill ${
+          g.cls === "warm" ? "warm" : ""
+        }" style="width:${Math.min(
+              100,
+              convRate * 10
+            )}%"></div></div><span class="cmp-val">${fmtPct(
+              convRate
+            )}</span></div>
+        <div class="cmp-row"><span class="cmp-label">每千送達</span><div class="cmp-bar"><div class="cmp-fill ${
+          g.cls === "warm" ? "warm" : ""
+        }" style="width:${Math.min(
+              100,
+              revPerImp * 30
+            )}%"></div></div><span class="cmp-val">${fmtMoney(
+              revPerImp * 1000
+            )}</span></div>
+        <div class="cmp-row"><span class="cmp-label">總營業額</span><div class="cmp-bar"><div class="cmp-fill ${
+          g.cls === "warm" ? "warm" : ""
+        }" style="width:${Math.min(
+              100,
+              totalRev / 500
+            )}%"></div></div><span class="cmp-val">${fmtMoney(
+              totalRev
+            )}</span></div>
+      </div>
+    `;
+          })
+          .join("");
+        $("#audienceType").innerHTML = html;
+      }
+
+      function renderRank(data) {
+        const sorted = [...data].sort((a, b) => b.roas - a.roas);
+        const rows = sorted
+          .map((d) => {
+            const slot =
+              d.slot === "noon"
+                ? '<span class="pill noon">中午</span>'
+                : d.slot === "night"
+                ? '<span class="pill night">晚上</span>'
+                : "";
+            const type = d.isRM ? '<span class="pill rm">再行銷</span>' : "";
+            const tag =
+              d.roas >= 300
+                ? '<span class="row-tag win">✓ 優</span>'
+                : d.audience >= 500 && d.orders === 0
+                ? '<span class="row-tag lose">零轉換</span>'
+                : "";
+            return `
+      <tr>
+        <td><span class="cell-mono">${(d.sendTime || "").slice(
+          5,
+          16
+        )}</span></td>
+        <td>${slot}${type}</td>
+        <td class="cell-title">${escapeHtml(d.title)}${tag}</td>
+        <td class="cell-mono right">${fmtInt(d.audience)}</td>
+        <td class="cell-mono right">${fmtPct(d.readRate)}</td>
+        <td class="cell-mono right">${fmtPct(d.ctr)}</td>
+        <td class="cell-mono right">${d.orders}</td>
+        <td class="cell-mono right">${fmtMoney(d.revenue)}</td>
+        <td class="cell-mono right"><strong>${fmtPct(d.roas)}</strong></td>
+      </tr>
+    `;
+          })
+          .join("");
+        $("#rankTable").innerHTML = `
+    <thead><tr>
+      <th>時間</th><th>屬性</th><th>主題</th>
+      <th class="right">受眾</th><th class="right">已讀率</th><th class="right">CTR</th>
+      <th class="right">訂單</th><th class="right">營業額</th><th class="right">ROAS</th>
+    </tr></thead>
+    <tbody>${rows}</tbody>
+  `;
+      }
+
+      function renderInsights(data) {
+        const out = [];
+        const broad = data.filter((d) => !d.isRM);
+        const noon = broad.filter((d) => d.slot === "noon");
+        const night = broad.filter((d) => d.slot === "night");
+        const avg = (arr) =>
+          arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0;
+        const sum = (arr) => arr.reduce((a, b) => a + b, 0);
+
+        if (noon.length && night.length) {
+          const noonRoas = avg(
+            noon.filter((d) => d.roas > 0).map((d) => d.roas)
+          );
+          const nightRoas = avg(
+            night.filter((d) => d.roas > 0).map((d) => d.roas)
+          );
+          const noonOrders = sum(noon.map((d) => d.orders));
+          const nightOrders = sum(night.map((d) => d.orders));
+          const noonRev = sum(noon.map((d) => d.revenue));
+          const nightRev = sum(night.map((d) => d.revenue));
+          if (noonRoas > nightRoas * 1.3) {
+            const diff = (noonRoas / Math.max(1, nightRoas) - 1) * 100;
+            out.push({
+              type: "good",
+              label: "時段建議",
+              title: "中午推播 ROAS 顯著優於晚上",
+              body: `中午共 <span class="num">${
+                noon.length
+              }</span> 筆,平均 ROAS <span class="num">${fmtPct(
+                noonRoas
+              )}</span>;晚上 <span class="num">${
+                night.length
+              }</span> 筆,平均 ROAS <span class="num">${fmtPct(
+                nightRoas
+              )}</span>。<em>中午高出約 ${diff.toFixed(
+                0
+              )}%</em>。以訂單計,中午帶 <span class="num">${noonOrders}</span> 單、<span class="num">${fmtMoney(
+                noonRev
+              )}</span>;晚上 <span class="num">${nightOrders}</span> 單、<span class="num">${fmtMoney(
+                nightRev
+              )}</span>。`,
+              action: `下一檔檔期試著把「禮盒 / 滿額贈 / 會員日」類的首推挪到中午 12:00。晚上保留給情境型文案。`,
+            });
+          } else if (nightRoas > noonRoas * 1.3) {
+            const diff = (nightRoas / Math.max(1, noonRoas) - 1) * 100;
+            out.push({
+              type: "good",
+              label: "時段建議",
+              title: "晚上推播 ROAS 顯著優於中午",
+              body: `晚上 <span class="num">${
+                night.length
+              }</span> 筆平均 ROAS <span class="num">${fmtPct(
+                nightRoas
+              )}</span>,中午 <span class="num">${
+                noon.length
+              }</span> 筆平均 <span class="num">${fmtPct(
+                noonRoas
+              )}</span>。<em>晚上高出約 ${diff.toFixed(0)}%</em>。`,
+              action: `下一檔把主打推播排在 20:00,中午改為情境提醒或預告型文案。`,
+            });
+          } else {
+            out.push({
+              type: "warn",
+              label: "時段觀察",
+              title: "兩時段 ROAS 尚無明顯差距",
+              body: `中午平均 ROAS <span class="num">${fmtPct(
+                noonRoas
+              )}</span>,晚上 <span class="num">${fmtPct(
+                nightRoas
+              )}</span>,差距不足 30%。以本批樣本來看,時段<em>不是決定表現的主因</em>,應該回頭看文案內容與商品選擇。`,
+              action: `下個月做一次「同活動拆兩個時段推」的 A/B 測試,累積 6-8 組後再下結論。`,
+            });
+          }
+        }
+
+        const highCtrLowRoas = data.filter(
+          (d) => !d.isRM && d.ctr > 1 && d.roas < 100 && d.audience >= 500
+        );
+        const lowCtrHighRoas = data.filter(
+          (d) => !d.isRM && d.ctr < 1 && d.roas > 300
+        );
+        if (highCtrLowRoas.length || lowCtrHighRoas.length) {
+          const parts = [];
+          if (highCtrLowRoas.length) {
+            const sample = highCtrLowRoas
+              .slice(0, 2)
+              .map(
+                (d) =>
+                  `「${escapeHtml(d.title)}」(CTR ${fmtPct(
+                    d.ctr
+                  )} / ROAS ${fmtPct(d.roas)})`
+              )
+              .join("、");
+            parts.push(
+              `有 <span class="num">${highCtrLowRoas.length}</span> 則推播 CTR 超過 1% 但 ROAS 不到 100%,典型例子:${sample}。點進去的人多,但不買 — 可能是 <em>標題下得聳動</em> 但 landing page 撐不住,或優惠誘因不足。`
+            );
+          }
+          if (lowCtrHighRoas.length) {
+            const sample = lowCtrHighRoas
+              .slice(0, 2)
+              .map(
+                (d) =>
+                  `「${escapeHtml(d.title)}」(CTR ${fmtPct(
+                    d.ctr
+                  )} / ROAS ${fmtPct(d.roas)})`
+              )
+              .join("、");
+            parts.push(
+              `相反地,有 <span class="num">${lowCtrHighRoas.length}</span> 則 CTR 低於 1% 但 ROAS 超過 300%,例如${sample}。點的人少,<em>但點的都是意圖強的老客</em> — 這類訊息不該被 CTR 誤判為失敗。`
+            );
+          }
+          out.push({
+            type: "warn",
+            label: "指標解讀",
+            title: "CTR 與 ROAS 並不等價,別用點擊率下結論",
+            body: parts.join("<br><br>"),
+            action: `評估成效時以 ROAS 為主、營業額為輔;CTR 只當作文案吸睛度參考。`,
+          });
+        }
+
+        const rmList = data.filter((d) => d.isRM);
+        if (rmList.length) {
+          const rmOrders = sum(rmList.map((d) => d.orders));
+          const rmRev = sum(rmList.map((d) => d.revenue));
+          const rmCtr = avg(rmList.map((d) => d.ctr));
+          if (rmOrders === 0 && rmCtr > 2) {
+            out.push({
+              type: "danger",
+              label: "再行銷警訊",
+              title: "再行銷 CTR 很高但轉換掛零",
+              body: `再行銷共 <span class="num">${
+                rmList.length
+              }</span> 則,平均 CTR <span class="num">${fmtPct(
+                rmCtr
+              )}</span> — 比全推播高出數倍,代表<em>文案確實打到這群人的痛點</em>。但訂單數 <span class="num">0</span>,營業額 <span class="num">${fmtMoney(
+                rmRev
+              )}</span>。<br><br>原因通常是:① landing page 沒專屬優惠 ② 優惠力道不足 ③ LINE 歸因窗太短(僅抓 48 小時)`,
+              action: `下一波再行銷測試:針對這群人做<strong>專屬 landing 頁</strong>(獨立折扣碼或限定組合),並把折扣力道往上推一級。`,
+            });
+          } else if (rmOrders > 0) {
+            out.push({
+              type: "good",
+              label: "再行銷觀察",
+              title: "再行銷有帶進訂單",
+              body: `再行銷 <span class="num">${
+                rmList.length
+              }</span> 則共帶進 <span class="num">${rmOrders}</span> 單、<span class="num">${fmtMoney(
+                rmRev
+              )}</span>。CTR 平均 <span class="num">${fmtPct(rmCtr)}</span>。`,
+              action: `持續觀察,累積 10 組以上可以進一步拆「62-75 天」vs「85-105 天」哪一組 ROI 更好。`,
+            });
+          }
+        }
+
+        const best = [...data]
+          .filter((d) => d.roas > 0)
+          .sort((a, b) => b.roas - a.roas)[0];
+        const worst = data.filter((d) => d.audience >= 500 && d.orders === 0);
+        if (best) {
+          out.push({
+            type: "good",
+            label: "本批冠軍",
+            title: `ROAS 最高:${escapeHtml(best.title)}`,
+            body: `<span class="num">${fmtPct(
+              best.roas
+            )}</span> ・ <span class="num">${
+              best.orders
+            }</span> 單 ・ <span class="num">${fmtMoney(
+              best.revenue
+            )}</span> ・ ${best.slot === "noon" ? "中午" : "晚上"}發送。`,
+            action: `整理這篇的文案結構 / 圖卡樣式 / 商品組合 → 存到你工具的「模板庫」,下次同類型活動優先套用。`,
+          });
+        }
+        if (worst.length >= 2) {
+          const titles = worst
+            .slice(0, 3)
+            .map((d) => `「${escapeHtml(d.title)}」`)
+            .join("、");
+          out.push({
+            type: "danger",
+            label: "零轉換清單",
+            title: `${worst.length} 則全推播掛零單`,
+            body: `以下推播觸及超過 500 人卻沒帶進任何訂單:${titles}${
+              worst.length > 3 ? " 等" : ""
+            }。這不代表活動失敗(LINE 歸因窗短是主因),但確實<em>沒能在 48 小時內推動下單</em>。`,
+            action: `檢查這些活動的文案有沒有「現在就買」的緊迫感,以及 CTA 是否直接連到商品頁而非類別頁。`,
+          });
+        }
+
+        const byMonth = {};
+        data.forEach((d) => {
+          const m = d.sendTime.slice(0, 7);
+          if (!m) return;
+          if (!byMonth[m])
+            byMonth[m] = { count: 0, revenue: 0, orders: 0, roasList: [] };
+          byMonth[m].count++;
+          byMonth[m].revenue += d.revenue;
+          byMonth[m].orders += d.orders;
+          if (d.roas > 0) byMonth[m].roasList.push(d.roas);
+        });
+        const months = Object.keys(byMonth).sort();
+        if (months.length >= 2) {
+          const rows = months.map((m) => {
+            const b = byMonth[m];
+            const roas = b.roasList.length
+              ? b.roasList.reduce((a, c) => a + c, 0) / b.roasList.length
+              : 0;
+            return { month: m, ...b, roas };
+          });
+          const topRev = [...rows].sort((a, b) => b.revenue - a.revenue)[0];
+          const topRoas = [...rows].sort((a, b) => b.roas - a.roas)[0];
+          const bodyRows = rows
+            .map(
+              (r) =>
+                `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--line-soft);font-size:13px">
+        <span style="font-family:'JetBrains Mono',monospace;color:var(--ink)">${
+          r.month
+        }</span>
+        <span>${r.count} 則 ・ ${r.orders} 單 ・ <strong>${fmtMoney(
+                  r.revenue
+                )}</strong> ・ ROAS ${fmtPct(r.roas)}</span>
+      </div>`
+            )
+            .join("");
+          out.unshift({
+            type: "good",
+            label: "月份分布",
+            title: `跨 ${months.length} 個月份資料總覽`,
+            body:
+              bodyRows +
+              `<br><div style="font-size:13px">最高營業額月份:<span class="num">${
+                topRev.month
+              }</span>(${fmtMoney(
+                topRev.revenue
+              )});最高 ROAS 月份:<span class="num">${
+                topRoas.month
+              }</span>(${fmtPct(topRoas.roas)})</div>`,
+            action: `留意月份間的差距是否跟檔期(年節 / 雙 11 / 春茶上架)相關;單純的「月份比」沒意義,要看活動類型。`,
+          });
+        }
+
+        $("#insights").innerHTML = out
+          .map(
+            (o) => `
+    <div class="insight ${o.type}">
+      <div class="insight-label">${o.label}</div>
+      <h3 class="insight-title">${o.title}</h3>
+      <div class="insight-body">${o.body}</div>
+      ${o.action ? `<div class="insight-action">${o.action}</div>` : ""}
+    </div>
+  `
+          )
+          .join("");
+
+        const n = data.length;
+        let caveatBody = "";
+        if (n < 20) {
+          caveatBody = `本批共 <strong>${n} 筆</strong>,樣本偏少。以上結論屬於<strong>觀察而非結論</strong> — 尤其 ROAS 可能被單一大單拉高。建議累積至少 <strong>30-50 筆</strong>同類型活動後再下策略決定。`;
+        } else if (n < 50) {
+          caveatBody = `本批 <strong>${n} 筆</strong> 已有觀察價值,但尚未達到統計顯著性。建議繼續累積至 <strong>50 筆以上</strong>,並在下批裡刻意做 A/B 測試。`;
+        } else {
+          caveatBody = `本批 <strong>${n} 筆</strong>,樣本充足。可以開始做策略性決策,但仍要留意<strong>季節性干擾</strong>。`;
+        }
+        $("#caveat").innerHTML = `
+    <div class="caveat-tag">・ 注</div>
+    <div class="caveat-body">${caveatBody}</div>
+  `;
+      }
+    </script>
+  </body>
+</html>
